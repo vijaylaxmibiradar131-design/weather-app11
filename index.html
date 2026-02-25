@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Weather App - Complete Weather Information</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        .weather-card {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        }
+        .glass-effect {
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+        .loading-spinner {
+            border: 3px solid rgba(255, 255, 255, 0.3);
+            border-radius: 50%;
+            border-top: 3px solid white;
+            width: 40px;
+            height: 40px;
+            animation: spin 1s linear infinite;
+        }
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+        .fade-in {
+            animation: fadeIn 0.5s ease-in;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+    </style>
+</head>
+<body class="bg-gradient-to-br from-blue-400 via-purple-500 to-pink-500 min-h-screen">
+    <div class="container mx-auto px-4 py-8">
+        <!-- Header -->
+        <header class="text-center mb-8">
+            <h1 class="text-4xl md:text-5xl font-bold text-white mb-2">
+                <i class="fas fa-cloud-sun mr-3"></i>Weather App
+            </h1>
+            <p class="text-white/80 text-lg">Complete weather information at your fingertips</p>
+        </header>
+
+        <!-- API Key Configuration -->
+        <div class="max-w-4xl mx-auto mb-8">
+            <div class="glass-effect rounded-xl p-6 text-white">
+                <h2 class="text-xl font-semibold mb-4">
+                    <i class="fas fa-key mr-2"></i>API Configuration
+                </h2>
+                <div class="flex flex-col md:flex-row gap-4">
+                    <input 
+                        type="text" 
+                        id="apiKey" 
+                        placeholder="Enter your OpenWeatherMap API key"
+                        class="flex-1 px-4 py-2 rounded-lg bg-white/20 border border-white/30 placeholder-white/60 text-white focus:outline-none focus:ring-2 focus:ring-white/50"
+                    >
+                    <button 
+                        onclick="saveApiKey()"
+                        class="px-6 py-2 bg-white/20 hover:bg-white/30 rounded-lg transition duration-200 font-semibold"
+                    >
+                        <i class="fas fa-save mr-2"></i>Save Key
+                    </button>
+                </div>
+                <p class="text-sm mt-2 text-white/70">API key is pre-configured. Get your own free API key from <a href="https://openweathermap.org/api" target="_blank" class="underline">OpenWeatherMap</a> if needed.</p>
+            </div>
+        </div>
+
+        <!-- Location Search -->
+        <div class="max-w-4xl mx-auto mb-8">
+            <div class="glass-effect rounded-xl p-6 text-white">
+                <h2 class="text-xl font-semibold mb-4">
+                    <i class="fas fa-search mr-2"></i>Search Location
+                </h2>
+                <div class="flex flex-col md:flex-row gap-4">
+                    <input 
+                        type="text" 
+                        id="locationSearch" 
+                        placeholder="Enter city name or coordinates (lat,lon)"
+                        class="flex-1 px-4 py-2 rounded-lg bg-white/20 border border-white/30 placeholder-white/60 text-white focus:outline-none focus:ring-2 focus:ring-white/50"
+                    >
+                    <button 
+                        onclick="searchLocation()"
+                        class="px-6 py-2 bg-white/20 hover:bg-white/30 rounded-lg transition duration-200 font-semibold"
+                    >
+                        <i class="fas fa-search mr-2"></i>Search
+                    </button>
+                    <button 
+                        onclick="getCurrentLocation()"
+                        class="px-6 py-2 bg-white/20 hover:bg-white/30 rounded-lg transition duration-200 font-semibold"
+                    >
+                        <i class="fas fa-location-arrow mr-2"></i>Use My Location
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Navigation Tabs -->
+        <div class="max-w-4xl mx-auto mb-8">
+            <div class="glass-effect rounded-xl p-2 flex flex-wrap gap-2">
+                <button onclick="showTab('current')" id="currentTab" class="tab-btn px-4 py-2 rounded-lg bg-white/30 text-white font-semibold transition duration-200">
+                    <i class="fas fa-sun mr-2"></i>Current
+                </button>
+                <button onclick="showTab('forecast')" id="forecastTab" class="tab-btn px-4 py-2 rounded-lg hover:bg-white/20 text-white font-semibold transition duration-200">
+                    <i class="fas fa-calendar-days mr-2"></i>5-Day Forecast
+                </button>
+                <button onclick="showTab('history')" id="historyTab" class="tab-btn px-4 py-2 rounded-lg hover:bg-white/20 text-white font-semibold transition duration-200">
+                    <i class="fas fa-history mr-2"></i>History
+                </button>
+                <button onclick="showTab('air-quality')" id="airQualityTab" class="tab-btn px-4 py-2 rounded-lg hover:bg-white/20 text-white font-semibold transition duration-200">
+                    <i class="fas fa-wind mr-2"></i>Air Quality
+                </button>
+                <button onclick="showTab('uv')" id="uvTab" class="tab-btn px-4 py-2 rounded-lg hover:bg-white/20 text-white font-semibold transition duration-200">
+                    <i class="fas fa-sun mr-2"></i>UV Index
+                </button>
+                <button onclick="showTab('alerts')" id="alertsTab" class="tab-btn px-4 py-2 rounded-lg hover:bg-white/20 text-white font-semibold transition duration-200">
+                    <i class="fas fa-exclamation-triangle mr-2"></i>Alerts
+                </button>
+            </div>
+        </div>
+
+        <!-- Loading Indicator -->
+        <div id="loadingIndicator" class="hidden fixed inset-0 bg-black/50 flex items-center justify-center z-50">
+            <div class="glass-effect rounded-xl p-8 text-center">
+                <div class="loading-spinner mx-auto mb-4"></div>
+                <p class="text-white font-semibold">Loading weather data...</p>
+            </div>
+        </div>
+
+        <!-- Content Area -->
+        <div id="contentArea" class="max-w-4xl mx-auto">
+            <!-- Current Weather Tab -->
+            <div id="currentContent" class="tab-content">
+                <div class="glass-effect rounded-xl p-8 text-white fade-in">
+                    <h2 class="text-2xl font-bold mb-6">
+                        <i class="fas fa-location-dot mr-2"></i>
+                        <span id="currentLocation">Select a location</span>
+                    </h2>
+                    <div id="currentWeatherData" class="grid md:grid-cols-2 gap-6">
+                        <!-- Weather data will be inserted here -->
+                    </div>
+                </div>
+            </div>
+
+            <!-- Forecast Tab -->
+            <div id="forecastContent" class="tab-content hidden">
+                <div class="glass-effect rounded-xl p-8 text-white">
+                    <h2 class="text-2xl font-bold mb-6">
+                        <i class="fas fa-calendar-days mr-2"></i>5-Day Weather Forecast
+                    </h2>
+                    <div id="forecastData" class="grid md:grid-cols-5 gap-4">
+                        <!-- Forecast data will be inserted here -->
+                    </div>
+                </div>
+            </div>
+
+            <!-- History Tab -->
+            <div id="historyContent" class="tab-content hidden">
+                <div class="glass-effect rounded-xl p-8 text-white">
+                    <h2 class="text-2xl font-bold mb-6">
+                        <i class="fas fa-history mr-2"></i>Weather History
+                    </h2>
+                    <div class="mb-4">
+                        <label class="block text-sm font-medium mb-2">Select Date Range:</label>
+                        <div class="flex flex-col md:flex-row gap-4">
+                            <input type="date" id="historyStartDate" class="px-4 py-2 rounded-lg bg-white/20 border border-white/30 text-white focus:outline-none focus:ring-2 focus:ring-white/50">
+                            <input type="date" id="historyEndDate" class="px-4 py-2 rounded-lg bg-white/20 border border-white/30 text-white focus:outline-none focus:ring-2 focus:ring-white/50">
+                            <button onclick="loadHistory()" class="px-6 py-2 bg-white/20 hover:bg-white/30 rounded-lg transition duration-200 font-semibold">
+                                <i class="fas fa-search mr-2"></i>Load History
+                            </button>
+                        </div>
+                    </div>
+                    <div id="historyData" class="space-y-4">
+                        <!-- History data will be inserted here -->
+                    </div>
+                </div>
+            </div>
+
+            <!-- Air Quality Tab -->
+            <div id="airQualityContent" class="tab-content hidden">
+                <div class="glass-effect rounded-xl p-8 text-white">
+                    <h2 class="text-2xl font-bold mb-6">
+                        <i class="fas fa-wind mr-2"></i>Air Quality Index
+                    </h2>
+                    <div id="airQualityData" class="grid md:grid-cols-2 gap-6">
+                        <!-- Air quality data will be inserted here -->
+                    </div>
+                </div>
+            </div>
+
+            <!-- UV Index Tab -->
+            <div id="uvContent" class="tab-content hidden">
+                <div class="glass-effect rounded-xl p-8 text-white">
+                    <h2 class="text-2xl font-bold mb-6">
+                        <i class="fas fa-sun mr-2"></i>UV Index
+                    </h2>
+                    <div id="uvData" class="text-center">
+                        <!-- UV data will be inserted here -->
+                    </div>
+                </div>
+            </div>
+
+            <!-- Alerts Tab -->
+            <div id="alertsContent" class="tab-content hidden">
+                <div class="glass-effect rounded-xl p-8 text-white">
+                    <h2 class="text-2xl font-bold mb-6">
+                        <i class="fas fa-exclamation-triangle mr-2"></i>Weather Alerts
+                    </h2>
+                    <div id="alertsData" class="space-y-4">
+                        <!-- Alerts data will be inserted here -->
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Error Message -->
+        <div id="errorMessage" class="hidden fixed bottom-4 right-4 bg-red-500 text-white px-6 py-3 rounded-lg shadow-lg max-w-md">
+            <i class="fas fa-exclamation-circle mr-2"></i>
+            <span id="errorText"></span>
+        </div>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>
